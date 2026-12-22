@@ -1,0 +1,179 @@
+/* =====================================================
+   CUSTOM CURSOR — Strictly uses existing theme tokens
+   ===================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button,
+  body.custom-cursor-active [role="button"],
+  body.custom-cursor-active input,
+  body.custom-cursor-active textarea,
+  body.custom-cursor-active select {
+    cursor: none !important;
+  }
+}
+
+.custom-cursor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.custom-cursor-dot,
+.custom-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.custom-cursor-dot.is-visible,
+.custom-cursor-ring.is-visible {
+  opacity: 1;
+}
+
+/* Inner precision dot */
+.custom-cursor-dot-shape {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  transition:
+    width .2s var(--ease),
+    height .2s var(--ease),
+    opacity .18s var(--ease),
+    background .2s var(--ease),
+    border-radius .2s var(--ease);
+}
+
+.custom-cursor-dot.is-link .custom-cursor-dot-shape {
+  width: 8px;
+  height: 8px;
+  background: var(--brand-blue);
+}
+
+.custom-cursor-dot.is-input .custom-cursor-dot-shape,
+.custom-cursor-dot.is-image .custom-cursor-dot-shape {
+  opacity: 0;
+}
+
+.custom-cursor-dot.is-pressed .custom-cursor-dot-shape {
+  width: 10px;
+  height: 10px;
+}
+
+/* Outer morphing ring (changes shape by section & target) */
+.custom-cursor-ring-shape {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  transform: translate(-50%, -50%) rotate(0deg) scale(1);
+  transition:
+    width .26s var(--ease),
+    height .26s var(--ease),
+    border-radius .28s var(--ease),
+    border-color .22s var(--ease),
+    border-width .2s var(--ease),
+    background .22s var(--ease),
+    transform .28s var(--ease);
+}
+
+/* ── Section-based shape morphing (open space) ── */
+.custom-cursor-ring.sec-about .custom-cursor-ring-shape {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.custom-cursor-ring.sec-skills .custom-cursor-ring-shape {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.custom-cursor-ring.sec-coding .custom-cursor-ring-shape {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.custom-cursor-ring.sec-projects .custom-cursor-ring-shape {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.custom-cursor-ring.sec-education .custom-cursor-ring-shape {
+  width: 22px;
+  height: 38px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.custom-cursor-ring.sec-contact .custom-cursor-ring-shape {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border-width: 2px;
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+/* ── Interactive element morphing (overrides section shape) ── */
+.custom-cursor-ring.is-link .custom-cursor-ring-shape {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border-color: var(--brand-blue);
+  border-width: 2px;
+  background: var(--accent-soft);
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.custom-cursor-ring.is-card .custom-cursor-ring-shape {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border-color: var(--accent);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.custom-cursor-ring.is-image .custom-cursor-ring-shape {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border-color: var(--brand-blue);
+  border-width: 2px;
+  background: transparent;
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.custom-cursor-ring.is-input .custom-cursor-ring-shape {
+  width: 3px;
+  height: 26px;
+  border-radius: 999px;
+  border-width: 0;
+  background: var(--accent);
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+/* Click press feedback */
+.custom-cursor-ring.is-pressed .custom-cursor-ring-shape {
+  transform: translate(-50%, -50%) scale(0.82);
+}
+
+.custom-cursor-ring.sec-coding.is-pressed:not(.is-link):not(.is-image):not(.is-input) .custom-cursor-ring-shape,
+.custom-cursor-ring.is-card.is-pressed .custom-cursor-ring-shape {
+  transform: translate(-50%, -50%) rotate(45deg) scale(0.82);
+}

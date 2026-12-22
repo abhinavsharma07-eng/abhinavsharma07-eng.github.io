@@ -27,14 +27,17 @@ A clean, responsive single-page application engineered with **React 19**, **Vite
   - **GitHub Contributions:** Live interactive contribution graph embedding dynamically styled for both light and dark themes.
   - **HackerRank:** Direct integration highlighting verified problem-solving and algorithmic badges.
 - 💼 **Project Showcase & Experience Timeline**
-  - Featured engineering projects including **Bookit** (Console-based Taxi Booking System in Java) and classic **Tic-Tac-Toe** in C.
-  - Clean educational timeline detailing Bachelor of Technology in Computer Science & Engineering (B.Tech CSE).
+  - Featured engineering projects on the home page plus a dedicated **Projects Explorer** page (`/#projects-page`) with search, technology tag filters, and optional live demo links.
+  - Clean educational timeline detailing Bachelor of Technology in Computer Science & Engineering (B.Tech CSE), editable via the admin panel.
+- 🖱️ **Context-Aware Custom Cursor**
+  - Smooth GPU-accelerated cursor that morphs shape by portfolio section and hovered element (links, cards, images, inputs) using existing theme tokens.
+  - Active on desktop fine-pointer devices only and automatically respects `prefers-reduced-motion`.
 - ⚡ **Ultra-Fast & Lightweight**
   - Pure CSS3 custom design tokens — zero heavy UI component library overhead.
   - Sub-second build and instant Hot Module Replacement (HMR) powered by Vite.
 - 🔐 **Built-in Admin Panel (`/#admin`)**
   - Owner-verified via a GitHub Personal Access Token (`@abhinavsharma07-eng`) stored only in `sessionStorage`.
-  - Manage projects, technical skills, profile links, and social links, then publish directly to `src/data/portfolioData.json` via the GitHub API.
+  - Manage **Projects** (including optional Live Demo URL), **Technical Skills**, **Education**, **Contributions** (kept unlisted from the main portfolio for now, previewable at `/#contributions`), **Core Profile Links**, and **Social Links**, then publish directly to `src/data/portfolioData.json` via the GitHub API.
   - Automatically inherits the active light/dark theme tokens and sets `noindex, nofollow` while open.
 - 🔍 **SEO Ready**
   - Includes `robots.txt`, `sitemap.xml`, canonical URL, Open Graph / Twitter Card metadata, JSON-LD (`Person`, `WebSite`, `ProfilePage`), and a `<noscript>` fallback.
@@ -66,13 +69,18 @@ abhinavsharma07-eng.github.io/
 │   └── ...                     # Favicons, web manifest & resume placeholder
 ├── src/
 │   ├── data/
-│   │   └── portfolioData.json  # Editable projects, skills, profile & social links
+│   │   └── portfolioData.json  # Editable projects, skills, education, contributions & links
 │   ├── Admin.css               # Admin panel styles (uses existing theme tokens)
 │   ├── AdminPage.jsx           # GitHub-token-verified admin console (/#admin)
-│   ├── App.jsx                 # Core application layout, Navbar, Hero, Stats, & Projects
+│   ├── App.jsx                 # Core application layout, sections & hash routing
+│   ├── ContributionsPage.jsx   # Unlisted Contributions page (/#contributions, managed in admin)
+│   ├── CustomCursor.css        # Custom cursor styles (uses existing theme tokens)
+│   ├── CustomCursor.jsx        # Position- & element-aware cursor for desktop pointers
 │   ├── index.css               # Design tokens, light/dark themes, media queries, animations
 │   ├── main.jsx                # React root entry point
-│   └── portfolioUtils.js       # Shared URL validation & Base64 helpers
+│   ├── portfolioUtils.js       # Shared URL validation & Base64 helpers
+│   ├── ProjectsPage.jsx        # Dedicated searchable/filterable Projects page (/#projects-page)
+│   └── SubPages.css            # Shared styles for Projects & Contributions pages
 ├── index.html                  # HTML5 shell with SEO metadata, JSON-LD & zero-FOUC script
 ├── package.json                # Project dependencies & npm scripts
 ├── vite.config.js              # Vite configuration with base path for GitHub Pages

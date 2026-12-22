@@ -2,6 +2,9 @@ import {useState, useEffect, useRef} from 'react'
 import portfolioData from './data/portfolioData.json'
 import {sanitizeUrl} from './portfolioUtils.js'
 import AdminPage from './AdminPage.jsx'
+import ProjectsPage from './ProjectsPage.jsx'
+import ContributionsPage from './ContributionsPage.jsx'
+import CustomCursor from './CustomCursor.jsx'
 import './App.css'
 
 /* ─── Config (sourced from src/data/portfolioData.json) ──── */
@@ -13,6 +16,8 @@ const CONTACT_EMAIL = PROFILE.email
 const RESUME_URL = sanitizeUrl(PROFILE.resumeUrl)
 const PROJECTS = portfolioData.projects
 const SKILLS = Array.isArray(portfolioData.skills) ? portfolioData.skills : []
+const EDUCATION = Array.isArray(portfolioData.education) ? portfolioData.education : []
+const CONTRIBUTIONS = Array.isArray(portfolioData.contributions) ? portfolioData.contributions : []
 
 const NAV_LINKS = ['About', 'Skills', 'Coding', 'Projects', 'Education', 'Contact']
 
@@ -596,13 +601,18 @@ function CodingProfiles() {
 }
 
 /* ─── Projects ────────────────────────────────────────────── */
+const MAX_LANDING_PROJECTS = 6
+
 function Projects() {
     const ref = useReveal()
+    const landingProjects = PROJECTS.slice(0, MAX_LANDING_PROJECTS)
+    const hasMore = PROJECTS.length > MAX_LANDING_PROJECTS
+
     return (
         <section id="projects" className="section section-alt reveal-target" ref={ref}>
             <SectionHeader label="What I've built" title="Featured Projects"/>
             <div className="projects-grid">
-                {PROJECTS.map((p, idx) => (
+                {landingProjects.map((p, idx) => (
                     <div className="project-card" key={`${p.title}-${idx}`}>
                         <div className="project-top">
                             <svg className="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -626,7 +636,10 @@ function Projects() {
                     </div>
                 ))}
             </div>
-            <div className="projects-footer">
+            <div className="projects-footer" style={{display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap'}}>
+                <a href="#projects-page" className="btn btn-primary">
+                    {hasMore ? `Explore All ${PROJECTS.length} Projects →` : 'Explore All Projects →'}
+                </a>
                 <a href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer"
                    className="btn btn-outline">
                     <GithubIcon/> View All on GitHub
@@ -643,38 +656,27 @@ function Education() {
         <section id="education" className="section reveal-target" ref={ref}>
             <SectionHeader label="My Background" title="Education"/>
             <div className="timeline">
-                <div className="timeline-item">
-                    <div className="timeline-dot"/>
-                    <div className="timeline-card">
-                        <div className="edu-header">
-                            <div>
-                                <h3 className="edu-degree">B.Tech in Computer Science</h3>
-                                <p className="edu-institution">KCC Institute of Technology and Management (KCC ITM)</p>
+                {EDUCATION.map((edu, idx) => (
+                    <div className="timeline-item" key={`${edu.degree}-${idx}`}>
+                        <div className="timeline-dot"/>
+                        <div className="timeline-card">
+                            <div className="edu-header">
+                                <div>
+                                    <h3 className="edu-degree">{edu.degree}</h3>
+                                    <p className="edu-institution">{edu.institution}</p>
+                                </div>
+                                <span className="edu-badge">{edu.period}</span>
                             </div>
-                            <span className="edu-badge">2025 – 2029</span>
+                            {(edu.highlights || []).length > 0 && (
+                                <ul className="edu-highlights">
+                                    {edu.highlights.map((item, hIdx) => (
+                                        <li key={`${hIdx}-${item.slice(0, 12)}`}>{item}</li>
+                                    ))}
+                                </ul>
+                            )}
                         </div>
-                        <ul className="edu-highlights">
-                            <li>Pursuing Computer Science and Engineering. Expected graduation in 2029.</li>
-                            <li>Core focus on C, Python, Java, and Data Structures &amp; Algorithms</li>
-                        </ul>
                     </div>
-                </div>
-
-                <div className="timeline-item">
-                    <div className="timeline-dot"/>
-                    <div className="timeline-card">
-                        <div className="edu-header">
-                            <div>
-                                <h3 className="edu-degree">High School (Science)</h3>
-                                <p className="edu-institution">Sarvodaya Bal Vidyalaya</p>
-                            </div>
-                            <span className="edu-badge">2023 – 2025</span>
-                        </div>
-                        <ul className="edu-highlights">
-                            <li>Major in Physics, Chemistry, and Mathematics.</li>
-                        </ul>
-                    </div>
-                </div>
+                ))}
             </div>
         </section>
     )
@@ -790,11 +792,18 @@ function SectionHeader({label, title, sub}) {
 }
 
 /* ─── App ─────────────────────────────────────────────────── */
+function getRouteFromHash() {
+    if (typeof window === 'undefined') return 'home'
+    const hash = window.location.hash.toLowerCase()
+    if (hash === '#admin') return 'admin'
+    if (hash === '#projects-page') return 'projects'
+    if (hash === '#contributions') return 'contributions'
+    return 'home'
+}
+
 export default function App() {
     const [activeSection, setActiveSection] = useState('about')
-    const [isAdminRoute, setIsAdminRoute] = useState(
-        () => typeof window !== 'undefined' && window.location.hash.toLowerCase() === '#admin'
-    )
+    const [route, setRoute] = useState(getRouteFromHash)
     const [darkMode, setDarkMode] = useState(() => {
         if (typeof window === 'undefined') return false
         try {
@@ -808,9 +817,9 @@ export default function App() {
 
     useEffect(() => {
         const onHashChange = () => {
-            const admin = window.location.hash.toLowerCase() === '#admin'
-            setIsAdminRoute(admin)
-            if (admin) window.scrollTo(0, 0)
+            const next = getRouteFromHash()
+            setRoute(next)
+            if (next !== 'home') window.scrollTo(0, 0)
         }
         window.addEventListener('hashchange', onHashChange)
         return () => window.removeEventListener('hashchange', onHashChange)
@@ -844,7 +853,7 @@ export default function App() {
     }, [])
 
     useEffect(() => {
-        if (isAdminRoute) return
+        if (route !== 'home') return
         const obs = new IntersectionObserver(
             entries => entries.forEach(e => {
                 if (e.isIntersecting) setActiveSection(e.target.id)
@@ -853,23 +862,55 @@ export default function App() {
         )
         document.querySelectorAll('section[id]').forEach(el => obs.observe(el))
         return () => obs.disconnect()
-    }, [isAdminRoute])
+    }, [route])
 
-    if (isAdminRoute) {
+    const handleBackToPortfolio = () => {
+        window.location.hash = '#about'
+        setRoute('home')
+    }
+
+    if (route === 'admin') {
         return (
             <AdminPage
                 darkMode={darkMode}
                 onToggleDark={() => setDarkMode(d => !d)}
-                onExit={() => {
-                    window.location.hash = '#about'
-                    setIsAdminRoute(false)
-                }}
+                onExit={handleBackToPortfolio}
             />
+        )
+    }
+
+    if (route === 'projects') {
+        return (
+            <>
+                <CustomCursor/>
+                <ProjectsPage
+                    projects={PROJECTS}
+                    githubUsername={GITHUB_USERNAME}
+                    darkMode={darkMode}
+                    onToggleDark={() => setDarkMode(d => !d)}
+                    onBack={handleBackToPortfolio}
+                />
+            </>
+        )
+    }
+
+    if (route === 'contributions') {
+        return (
+            <>
+                <CustomCursor/>
+                <ContributionsPage
+                    contributions={CONTRIBUTIONS}
+                    darkMode={darkMode}
+                    onToggleDark={() => setDarkMode(d => !d)}
+                    onBack={handleBackToPortfolio}
+                />
+            </>
         )
     }
 
     return (
         <>
+            <CustomCursor/>
             <Navbar active={activeSection} onNav={setActiveSection} darkMode={darkMode} onToggleDark={() => setDarkMode(d => !d)}/>
             <main>
                 <Hero/>

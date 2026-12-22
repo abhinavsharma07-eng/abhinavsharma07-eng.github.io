@@ -23,6 +23,18 @@ const ICON_OPTIONS = [
     {value: 'website', label: 'Website / Link'},
 ]
 
+const CONTRIB_TYPE_OPTIONS = [
+    'Pull Request',
+    'Issue',
+    'Open Source',
+    'Bug Fix',
+    'Feature',
+    'Documentation',
+    'Other',
+]
+
+const CONTRIB_STATUS_OPTIONS = ['Merged', 'Open', 'Closed', 'Completed']
+
 const SunIcon = () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="17" height="17" aria-hidden="true">
         <circle cx="12" cy="12" r="5"/>
@@ -82,6 +94,17 @@ function validatePortfolioData(data) {
             errors.push(`Skill category #${idx + 1} needs a name.`)
         }
     })
+    data.education.forEach((edu, idx) => {
+        if (!edu.degree.trim()) {
+            errors.push(`Education #${idx + 1} needs a degree or title.`)
+        }
+        if (!edu.institution.trim()) {
+            errors.push(`Education "${edu.degree || `#${idx + 1}`}" needs an institution name.`)
+        }
+        if (!edu.period.trim()) {
+            errors.push(`Education "${edu.degree || `#${idx + 1}`}" needs a year/period.`)
+        }
+    })
     data.projects.forEach((proj, idx) => {
         if (!proj.title.trim()) {
             errors.push(`Project #${idx + 1} needs a title.`)
@@ -91,6 +114,17 @@ function validatePortfolioData(data) {
         }
         if (!isValidUrl(proj.link)) {
             errors.push(`Project "${proj.title || `#${idx + 1}`}" needs a valid https:// or http:// URL.`)
+        }
+        if (proj.liveUrl && proj.liveUrl.trim() && !isValidUrl(proj.liveUrl)) {
+            errors.push(`Project "${proj.title || `#${idx + 1}`}" Live Demo URL must be a valid http:// or https:// URL.`)
+        }
+    })
+    data.contributions.forEach((item, idx) => {
+        if (!item.title.trim()) {
+            errors.push(`Contribution #${idx + 1} needs a title.`)
+        }
+        if (item.link && item.link.trim() && !isValidUrl(item.link)) {
+            errors.push(`Contribution "${item.title || `#${idx + 1}`}" needs a valid http:// or https:// URL.`)
         }
     })
     return errors
@@ -198,12 +232,17 @@ export default function AdminPage({darkMode, onToggleDark, onExit}) {
     const [skillDrafts, setSkillDrafts] = useState(() =>
         defaultPortfolioData.skills.map(s => (s.items || []).join(', '))
     )
+    const [eduHighlightDrafts, setEduHighlightDrafts] = useState(() =>
+        defaultPortfolioData.education.map(e => (e.highlights || []).join('\n'))
+    )
     const [commitMessage, setCommitMessage] = useState('chore: update portfolio details via admin panel')
     const [saving, setSaving] = useState(false)
     const [loadingRemote, setLoadingRemote] = useState(false)
     const [status, setStatus] = useState(null) // { type: 'success' | 'warning' | 'error', text, url? }
     const [confirmDeleteProject, setConfirmDeleteProject] = useState(null)
     const [confirmDeleteSkill, setConfirmDeleteSkill] = useState(null)
+    const [confirmDeleteEdu, setConfirmDeleteEdu] = useState(null)
+    const [confirmDeleteContrib, setConfirmDeleteContrib] = useState(null)
     const [confirmDeleteLink, setConfirmDeleteLink] = useState(null)
 
     // Keep admin page out of search engine indexes and restore meta on exit
@@ -247,15 +286,20 @@ export default function AdminPage({darkMode, onToggleDark, onExit}) {
             },
             socialLinks: Array.isArray(data.socialLinks) ? data.socialLinks : [],
             skills: Array.isArray(data.skills) ? data.skills : cloneData(defaultPortfolioData.skills),
+            education: Array.isArray(data.education) ? data.education : cloneData(defaultPortfolioData.education),
+            contributions: Array.isArray(data.contributions) ? data.contributions : [],
             projects: Array.isArray(data.projects) ? data.projects : [],
         }
         setBaselineData(cloneData(normalized))
         setDraft(cloneData(normalized))
         setTagDrafts(normalized.projects.map(p => (p.tags || []).join(', ')))
         setSkillDrafts(normalized.skills.map(s => (s.items || []).join(', ')))
+        setEduHighlightDrafts(normalized.education.map(e => (e.highlights || []).join('\n')))
         setFileSha(sha)
         setConfirmDeleteProject(null)
         setConfirmDeleteSkill(null)
+        setConfirmDeleteEdu(null)
+        setConfirmDeleteContrib(null)
         setConfirmDeleteLink(null)
     }, [])
 
@@ -472,6 +516,110 @@ export default function AdminPage({darkMode, onToggleDark, onExit}) {
         }))
         setSkillDrafts(prev => moveItem(prev, index, direction))
         setConfirmDeleteSkill(null)
+    }
+
+    // ── Education handlers ──
+    const updateEducation = (index, field, value) => {
+        setDraft(prev => {
+            const nextEducation = [...prev.education]
+            nextEducation[index] = {...nextEducation[index], [field]: value}
+            return {...prev, education: nextEducation}
+        })
+    }
+
+    const updateEducationHighlights = (index, rawText) => {
+        setEduHighlightDrafts(prev => {
+            const next = [...prev]
+            next[index] = rawText
+            return next
+        })
+        const highlights = rawText
+            .split('\n')
+            .map(line => line.trim())
+            .filter(Boolean)
+        updateEducation(index, 'highlights', highlights)
+    }
+
+    const addEducation = () => {
+        setDraft(prev => ({
+            ...prev,
+            education: [
+                ...prev.education,
+                {degree: '', institution: '', period: '', highlights: []},
+            ],
+        }))
+        setEduHighlightDrafts(prev => [...prev, ''])
+        setConfirmDeleteEdu(null)
+    }
+
+    const deleteEducation = (index) => {
+        if (confirmDeleteEdu !== index) {
+            setConfirmDeleteEdu(index)
+            return
+        }
+        setDraft(prev => ({
+            ...prev,
+            education: prev.education.filter((_, i) => i !== index),
+        }))
+        setEduHighlightDrafts(prev => prev.filter((_, i) => i !== index))
+        setConfirmDeleteEdu(null)
+    }
+
+    const moveEducation = (index, direction) => {
+        setDraft(prev => ({
+            ...prev,
+            education: moveItem(prev.education, index, direction),
+        }))
+        setEduHighlightDrafts(prev => moveItem(prev, index, direction))
+        setConfirmDeleteEdu(null)
+    }
+
+    // ── Contribution handlers (hidden from main portfolio until linked) ──
+    const updateContribution = (index, field, value) => {
+        setDraft(prev => {
+            const next = [...prev.contributions]
+            next[index] = {...next[index], [field]: value}
+            return {...prev, contributions: next}
+        })
+    }
+
+    const addContribution = () => {
+        setDraft(prev => ({
+            ...prev,
+            contributions: [
+                ...prev.contributions,
+                {
+                    title: '',
+                    organization: '',
+                    type: 'Pull Request',
+                    status: 'Open',
+                    date: '',
+                    description: '',
+                    link: '',
+                },
+            ],
+        }))
+        setConfirmDeleteContrib(null)
+    }
+
+    const deleteContribution = (index) => {
+        if (confirmDeleteContrib !== index) {
+            setConfirmDeleteContrib(index)
+            return
+        }
+        setDraft(prev => ({
+            ...prev,
+            contributions: prev.contributions.filter((_, i) => i !== index),
+        }))
+        setConfirmDeleteContrib(null)
+    }
+
+    const moveContribution = (index, direction) => {
+        setDraft(prev => ({
+            ...prev,
+            contributions: moveItem(prev.contributions, index, direction),
+        }))
+        setConfirmDeleteContrib(null)
     }
 
     // ── Profile & Link handlers ──
@@ -782,6 +930,24 @@ export default function AdminPage({darkMode, onToggleDark, onExit}) {
                             <button
                                 type="button"
                                 role="tab"
+                                aria-selected={activeTab === 'education'}
+                                className={`admin-tab ${activeTab === 'education' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('education')}
+                            >
+                                Education ({draft.education.length})
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={activeTab === 'contributions'}
+                                className={`admin-tab ${activeTab === 'contributions' ? 'active' : ''}`}
+                                onClick={() => setActiveTab('contributions')}
+                            >
+                                Contributions ({draft.contributions.length})
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
                                 aria-selected={activeTab === 'links'}
                                 className={`admin-tab ${activeTab === 'links' ? 'active' : ''}`}
                                 onClick={() => setActiveTab('links')}
@@ -829,7 +995,7 @@ export default function AdminPage({darkMode, onToggleDark, onExit}) {
                                 <div>
                                     <h2 className="admin-section-title">Featured Projects</h2>
                                     <p className="admin-section-sub">
-                                        Add, edit, reorder, or remove projects shown on your portfolio.
+                                        The first 6 projects appear on the main landing page; all projects appear on <code>/#projects-page</code>.
                                     </p>
                                 </div>
                                 <button type="button" className="btn btn-primary" onClick={addProject}>
@@ -898,6 +1064,18 @@ export default function AdminPage({darkMode, onToggleDark, onExit}) {
                                                         onChange={e => updateProject(idx, 'link', e.target.value)}
                                                     />
                                                 </div>
+                                            </div>
+
+                                            <div className="admin-field">
+                                                <label htmlFor={`p-live-${idx}`}>Live Demo URL (optional)</label>
+                                                <input
+                                                    id={`p-live-${idx}`}
+                                                    type="url"
+                                                    value={project.liveUrl ?? ''}
+                                                    placeholder="https://... (shown on the dedicated Projects page)"
+                                                    className={project.liveUrl && !isValidUrl(project.liveUrl) ? 'is-invalid' : ''}
+                                                    onChange={e => updateProject(idx, 'liveUrl', e.target.value)}
+                                                />
                                             </div>
 
                                             <div className="admin-field">
@@ -1018,6 +1196,254 @@ export default function AdminPage({darkMode, onToggleDark, onExit}) {
                                                         ))}
                                                     </div>
                                                 )}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    )}
+
+                    {activeTab === 'education' && (
+                        <section aria-label="Manage Education">
+                            <div className="admin-section-head">
+                                <div>
+                                    <h2 className="admin-section-title">Education Timeline</h2>
+                                    <p className="admin-section-sub">
+                                        Add, edit, reorder, or remove degrees, schools, years, and highlights.
+                                    </p>
+                                </div>
+                                <button type="button" className="btn btn-primary" onClick={addEducation}>
+                                    + Add Education
+                                </button>
+                            </div>
+
+                            {draft.education.length === 0 ? (
+                                <div className="admin-empty">
+                                    No education entries yet. Click <strong>+ Add Education</strong> to create one.
+                                </div>
+                            ) : (
+                                <div className="admin-list">
+                                    {draft.education.map((edu, idx) => (
+                                        <div className="admin-card" key={`edu-${idx}`}>
+                                            <div className="admin-card-head">
+                                                <span className="admin-card-index">Education #{idx + 1}</span>
+                                                <div className="admin-card-actions">
+                                                    <button
+                                                        type="button"
+                                                        className="admin-icon-btn"
+                                                        onClick={() => moveEducation(idx, -1)}
+                                                        disabled={idx === 0}
+                                                        aria-label={`Move education ${idx + 1} up`}
+                                                    >
+                                                        ↑
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="admin-icon-btn"
+                                                        onClick={() => moveEducation(idx, 1)}
+                                                        disabled={idx === draft.education.length - 1}
+                                                        aria-label={`Move education ${idx + 1} down`}
+                                                    >
+                                                        ↓
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className={`admin-icon-btn ${confirmDeleteEdu === idx ? 'admin-icon-btn--active' : ''}`}
+                                                        onClick={() => deleteEducation(idx)}
+                                                    >
+                                                        {confirmDeleteEdu === idx ? 'Confirm Delete' : 'Delete'}
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div className="admin-grid-3">
+                                                <div className="admin-field">
+                                                    <label htmlFor={`edu-deg-${idx}`}>Degree / Program</label>
+                                                    <input
+                                                        id={`edu-deg-${idx}`}
+                                                        type="text"
+                                                        value={edu.degree}
+                                                        placeholder="e.g., B.Tech in Computer Science"
+                                                        onChange={e => updateEducation(idx, 'degree', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="admin-field">
+                                                    <label htmlFor={`edu-inst-${idx}`}>Institution</label>
+                                                    <input
+                                                        id={`edu-inst-${idx}`}
+                                                        type="text"
+                                                        value={edu.institution}
+                                                        placeholder="e.g., KCC ITM"
+                                                        onChange={e => updateEducation(idx, 'institution', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="admin-field">
+                                                    <label htmlFor={`edu-period-${idx}`}>Period / Years</label>
+                                                    <input
+                                                        id={`edu-period-${idx}`}
+                                                        type="text"
+                                                        value={edu.period}
+                                                        placeholder="e.g., 2025 – 2029"
+                                                        onChange={e => updateEducation(idx, 'period', e.target.value)}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="admin-field">
+                                                <label htmlFor={`edu-hl-${idx}`}>Highlights (one bullet per line)</label>
+                                                <textarea
+                                                    id={`edu-hl-${idx}`}
+                                                    value={eduHighlightDrafts[idx] ?? ''}
+                                                    placeholder="Pursuing Computer Science and Engineering."
+                                                    onChange={e => updateEducationHighlights(idx, e.target.value)}
+                                                />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
+                    )}
+
+                    {activeTab === 'contributions' && (
+                        <section aria-label="Manage Contributions">
+                            <div className="admin-section-head">
+                                <div>
+                                    <h2 className="admin-section-title">Contributions (Admin-Only)</h2>
+                                    <p className="admin-section-sub">
+                                        Not shown on your main portfolio yet. Add items here as you contribute, then preview at <code>/#contributions</code>.
+                                    </p>
+                                </div>
+                                <div className="admin-publish-controls">
+                                    <a href="#contributions" className="btn btn-outline">
+                                        Preview Page →
+                                    </a>
+                                    <button type="button" className="btn btn-primary" onClick={addContribution}>
+                                        + Add Contribution
+                                    </button>
+                                </div>
+                            </div>
+
+                            {draft.contributions.length === 0 ? (
+                                <div className="admin-empty">
+                                    No contributions added yet. Click <strong>+ Add Contribution</strong> when you&apos;re ready.
+                                </div>
+                            ) : (
+                                <div className="admin-list">
+                                    {draft.contributions.map((item, idx) => (
+                                        <div className="admin-card" key={`contrib-${idx}`}>
+                                            <div className="admin-card-head">
+                                                <span className="admin-card-index">Contribution #{idx + 1}</span>
+                                                <div className="admin-card-actions">
+                                                    <button
+                                                        type="button"
+                                                        className="admin-icon-btn"
+                                                        onClick={() => moveContribution(idx, -1)}
+                                                        disabled={idx === 0}
+                                                        aria-label={`Move contribution ${idx + 1} up`}
+                                                    >
+                                                        ↑
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className="admin-icon-btn"
+                                                        onClick={() => moveContribution(idx, 1)}
+                                                        disabled={idx === draft.contributions.length - 1}
+                                                        aria-label={`Move contribution ${idx + 1} down`}
+                                                    >
+                                                        ↓
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className={`admin-icon-btn ${confirmDeleteContrib === idx ? 'admin-icon-btn--active' : ''}`}
+                                                        onClick={() => deleteContribution(idx)}
+                                                    >
+                                                        {confirmDeleteContrib === idx ? 'Confirm Delete' : 'Delete'}
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            <div className="admin-grid-2">
+                                                <div className="admin-field">
+                                                    <label htmlFor={`c-title-${idx}`}>Title</label>
+                                                    <input
+                                                        id={`c-title-${idx}`}
+                                                        type="text"
+                                                        value={item.title}
+                                                        placeholder="e.g., Fix responsive navbar alignment"
+                                                        onChange={e => updateContribution(idx, 'title', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="admin-field">
+                                                    <label htmlFor={`c-org-${idx}`}>Repository / Organization</label>
+                                                    <input
+                                                        id={`c-org-${idx}`}
+                                                        type="text"
+                                                        value={item.organization ?? ''}
+                                                        placeholder="e.g., owner/repository"
+                                                        onChange={e => updateContribution(idx, 'organization', e.target.value)}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="admin-grid-3">
+                                                <div className="admin-field">
+                                                    <label htmlFor={`c-type-${idx}`}>Type</label>
+                                                    <select
+                                                        id={`c-type-${idx}`}
+                                                        value={item.type ?? 'Pull Request'}
+                                                        onChange={e => updateContribution(idx, 'type', e.target.value)}
+                                                    >
+                                                        {CONTRIB_TYPE_OPTIONS.map(opt => (
+                                                            <option key={opt} value={opt}>{opt}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div className="admin-field">
+                                                    <label htmlFor={`c-status-${idx}`}>Status</label>
+                                                    <select
+                                                        id={`c-status-${idx}`}
+                                                        value={item.status ?? 'Open'}
+                                                        onChange={e => updateContribution(idx, 'status', e.target.value)}
+                                                    >
+                                                        {CONTRIB_STATUS_OPTIONS.map(opt => (
+                                                            <option key={opt} value={opt}>{opt}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div className="admin-field">
+                                                    <label htmlFor={`c-date-${idx}`}>Date / Month</label>
+                                                    <input
+                                                        id={`c-date-${idx}`}
+                                                        type="text"
+                                                        value={item.date ?? ''}
+                                                        placeholder="e.g., Dec 2026"
+                                                        onChange={e => updateContribution(idx, 'date', e.target.value)}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <div className="admin-field">
+                                                <label htmlFor={`c-link-${idx}`}>Link (PR / Issue / Repo URL)</label>
+                                                <input
+                                                    id={`c-link-${idx}`}
+                                                    type="url"
+                                                    value={item.link ?? ''}
+                                                    placeholder="https://github.com/owner/repo/pull/123"
+                                                    className={item.link && !isValidUrl(item.link) ? 'is-invalid' : ''}
+                                                    onChange={e => updateContribution(idx, 'link', e.target.value)}
+                                                />
+                                            </div>
+
+                                            <div className="admin-field">
+                                                <label htmlFor={`c-desc-${idx}`}>Description</label>
+                                                <textarea
+                                                    id={`c-desc-${idx}`}
+                                                    value={item.description ?? ''}
+                                                    placeholder="Short summary of what you contributed."
+                                                    onChange={e => updateContribution(idx, 'description', e.target.value)}
+                                                />
                                             </div>
                                         </div>
                                     ))}

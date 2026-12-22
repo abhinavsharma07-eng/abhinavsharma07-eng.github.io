@@ -73,6 +73,25 @@
       ]
     }
   ],
+  "education": [
+    {
+      "degree": "B.Tech in Computer Science",
+      "institution": "KCC Institute of Technology and Management (KCC ITM)",
+      "period": "2025 – 2029",
+      "highlights": [
+        "Pursuing Computer Science and Engineering. Expected graduation in 2029.",
+        "Core focus on C, Python, Java, and Data Structures & Algorithms"
+      ]
+    },
+    {
+      "degree": "High School (Science)",
+      "institution": "Sarvodaya Bal Vidyalaya",
+      "period": "2023 – 2025",
+      "highlights": [
+        "Major in Physics, Chemistry, and Mathematics."
+      ]
+    }
+  ],
   "projects": [
     {
       "title": "Bookit (Java Language)",
@@ -115,5 +134,6 @@
       ],
       "link": "https://github.com/abhinavsharma07-eng/abhinavsharma07-eng.github.io"
     }
-  ]
+  ],
+  "contributions": []
 }
