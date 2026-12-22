@@ -1,0 +1,119 @@
+{
+  "profile": {
+    "email": "abhinav.query07@gmail.com",
+    "resumeUrl": "https://drive.google.com/file/d/19W_skDFlw9iOIxxESVtkoGipg5WIwDFp/view?usp=share_link",
+    "githubUsername": "abhinavsharma07-eng",
+    "leetcodeUsername": "abhinav_sharma_07",
+    "hackerrankUsername": "_abhinav__07",
+    "linkedinUrl": "https://www.linkedin.com/in/abhinavsharma07-eng/",
+    "linkedinHandle": "abhinavsharma07-eng"
+  },
+  "socialLinks": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "href": "https://github.com/abhinavsharma07-eng",
+      "color": "#24292e"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/abhinavsharma07-eng/",
+      "color": "#0a66c2"
+    },
+    {
+      "id": "leetcode",
+      "label": "LeetCode",
+      "href": "https://leetcode.com/u/abhinav_sharma_07",
+      "color": "#ffa116"
+    },
+    {
+      "id": "hackerrank",
+      "label": "HackerRank",
+      "href": "https://www.hackerrank.com/profile/_abhinav__07",
+      "color": "#00ea64"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "href": "mailto:abhinav.query07@gmail.com",
+      "color": "#ea4335"
+    }
+  ],
+  "skills": [
+    {
+      "category": "Languages",
+      "items": [
+        "C",
+        "Python",
+        "Java",
+        "HTML5",
+        "CSS3"
+      ]
+    },
+    {
+      "category": "Tools & Platforms",
+      "items": [
+        "Git",
+        "GitHub",
+        "VS Code",
+        "GitHub Pages",
+        "Vite",
+        "React",
+        "Maven & Gradle"
+      ]
+    },
+    {
+      "category": "Soft Skills",
+      "items": [
+        "Leadership",
+        "Team Collaboration",
+        "Problem Solving",
+        "Analytical Thinking"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Bookit (Java Language)",
+      "description": "A console-based taxi management system allowing users to book, cancel, and complete rides through the console.",
+      "tags": [
+        "JAVA",
+        "OOPS",
+        "Logic"
+      ],
+      "link": "https://github.com/abhinavsharma07-eng/Bookit"
+    },
+    {
+      "title": "Tic-Tac-Toe (C Language)",
+      "description": "A logic-based game demonstrating pointer usage, memory management, and game-loop design in C.",
+      "tags": [
+        "C",
+        "Pointers",
+        "Logic"
+      ],
+      "link": "https://github.com/abhinavsharma07-eng/Tic-Tak-toe"
+    },
+    {
+      "title": "Interactive Game (Python & Web)",
+      "description": "A web-integrated Tic-Tac-Toe built with Python and HTML, bridging backend logic with a browser UI.",
+      "tags": [
+        "Python",
+        "HTML5",
+        "CSS3"
+      ],
+      "link": "https://github.com/abhinavsharma07-eng/Retro-TicTacToe"
+    },
+    {
+      "title": "Portfolio Website",
+      "description": "My personal developer portfolio built from scratch with React + Vite — showcasing projects, live coding stats, and skills.",
+      "tags": [
+        "React",
+        "Vite",
+        "CSS3",
+        "GitHub Pages"
+      ],
+      "link": "https://github.com/abhinavsharma07-eng/abhinavsharma07-eng.github.io"
+    }
+  ]
+}

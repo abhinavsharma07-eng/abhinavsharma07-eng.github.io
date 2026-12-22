@@ -28,10 +28,16 @@ A clean, responsive single-page application engineered with **React 19**, **Vite
   - **HackerRank:** Direct integration highlighting verified problem-solving and algorithmic badges.
 - 💼 **Project Showcase & Experience Timeline**
   - Featured engineering projects including **Bookit** (Console-based Taxi Booking System in Java) and classic **Tic-Tac-Toe** in C.
-  - Clean educational timeline detailing Bachelor of Engineering in Computer Science & Engineering (B.E. CSE).
+  - Clean educational timeline detailing Bachelor of Technology in Computer Science & Engineering (B.Tech CSE).
 - ⚡ **Ultra-Fast & Lightweight**
   - Pure CSS3 custom design tokens — zero heavy UI component library overhead.
   - Sub-second build and instant Hot Module Replacement (HMR) powered by Vite.
+- 🔐 **Built-in Admin Panel (`/#admin`)**
+  - Owner-verified via a GitHub Personal Access Token (`@abhinavsharma07-eng`) stored only in `sessionStorage`.
+  - Manage projects, technical skills, profile links, and social links, then publish directly to `src/data/portfolioData.json` via the GitHub API.
+  - Automatically inherits the active light/dark theme tokens and sets `noindex, nofollow` while open.
+- 🔍 **SEO Ready**
+  - Includes `robots.txt`, `sitemap.xml`, canonical URL, Open Graph / Twitter Card metadata, JSON-LD (`Person`, `WebSite`, `ProfilePage`), and a `<noscript>` fallback.
 
 ---
 
@@ -55,13 +61,19 @@ abhinavsharma07-eng.github.io/
 │   └── workflows/
 │       └── deploy.yml          # GitHub Actions automated build & Pages deployment
 ├── public/
-│   └── vite.svg                # Favicon and public assets
+│   ├── robots.txt              # Search engine crawl rules & sitemap link
+│   ├── sitemap.xml             # XML sitemap for Google Search Console
+│   └── ...                     # Favicons, web manifest & resume placeholder
 ├── src/
-│   ├── assets/                 # Profile images & project media
+│   ├── data/
+│   │   └── portfolioData.json  # Editable projects, skills, profile & social links
+│   ├── Admin.css               # Admin panel styles (uses existing theme tokens)
+│   ├── AdminPage.jsx           # GitHub-token-verified admin console (/#admin)
 │   ├── App.jsx                 # Core application layout, Navbar, Hero, Stats, & Projects
 │   ├── index.css               # Design tokens, light/dark themes, media queries, animations
-│   └── main.jsx                # React root entry point
-├── index.html                  # HTML5 shell with zero-FOUC script & viewport meta tags
+│   ├── main.jsx                # React root entry point
+│   └── portfolioUtils.js       # Shared URL validation & Base64 helpers
+├── index.html                  # HTML5 shell with SEO metadata, JSON-LD & zero-FOUC script
 ├── package.json                # Project dependencies & npm scripts
 ├── vite.config.js              # Vite configuration with base path for GitHub Pages
 └── README.md                   # Project documentation

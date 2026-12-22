@@ -1,49 +1,20 @@
 import {useState, useEffect, useRef} from 'react'
+import portfolioData from './data/portfolioData.json'
+import {sanitizeUrl} from './portfolioUtils.js'
+import AdminPage from './AdminPage.jsx'
 import './App.css'
 
-/* ─── Config ──────────────────────────────────────────────── */
-const LEETCODE_USERNAME = 'abhinav_sharma_07'
-const HACKERRANK_USERNAME = '_abhinav__07'
-const RESUME_URL = 'https://drive.google.com/file/d/19W_skDFlw9iOIxxESVtkoGipg5WIwDFp/view?usp=share_link'
+/* ─── Config (sourced from src/data/portfolioData.json) ──── */
+const PROFILE = portfolioData.profile
+const LEETCODE_USERNAME = PROFILE.leetcodeUsername
+const HACKERRANK_USERNAME = PROFILE.hackerrankUsername
+const GITHUB_USERNAME = PROFILE.githubUsername
+const CONTACT_EMAIL = PROFILE.email
+const RESUME_URL = sanitizeUrl(PROFILE.resumeUrl)
+const PROJECTS = portfolioData.projects
+const SKILLS = Array.isArray(portfolioData.skills) ? portfolioData.skills : []
 
 const NAV_LINKS = ['About', 'Skills', 'Coding', 'Projects', 'Education', 'Contact']
-
-const SKILLS = {
-    Languages: ['C', 'Python', 'Java', 'HTML5', 'CSS3'],
-    'Tools & Platforms': ['Git', 'GitHub', 'VS Code', 'GitHub Pages', 'Vite', 'React','Maven & Gradle'],
-    'Soft Skills': ['Leadership','Team Collaboration', 'Problem Solving', 'Analytical Thinking'],
-}
-
-const PROJECTS = [
-    {
-        title: 'Bookit (Java Language)',
-        description:
-            'A console base taxi management system allow user to book , cancle , complete ride through console.',
-        tags: ['JAVA', 'OOPS', 'Logic'],
-        link: 'https://github.com/abhinavsharma07-eng/Bookit',
-    },
-    {
-        title: 'Tic-Tac-Toe (C Language)',
-        description:
-            'A logic-based game demonstrating pointer usage, memory management, and game-loop design in C.',
-        tags: ['C', 'Pointers', 'Logic'],
-        link: 'https://github.com/abhinavsharma07-eng/Tic-Tak-toe',
-    },
-    {
-        title: 'Interactive Game (Python & Web)',
-        description:
-            'A web-integrated Tic-Tac-Toe built with Python and HTML, bridging backend logic with a browser UI.',
-        tags: ['Python', 'HTML5', 'CSS3'],
-        link: 'https://github.com/abhinavsharma07-eng/Retro-TicTacToe',
-    },
-    {
-        title: 'Portfolio Website',
-        description:
-            'My personal developer portfolio built from scratch with React + Vite — showcasing projects, live coding stats, and skills.',
-        tags: ['React', 'Vite', 'CSS3', 'GitHub Pages'],
-        link: 'https://github.com/abhinavsharma07-eng/abhinavsharma07-eng.github.io',
-    },
-]
 
 /* ─── SVG Icons ───────────────────────────────────────────── */
 const GithubIcon = () => (
@@ -97,6 +68,22 @@ const MoonIcon = () => (
         <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
     </svg>
 )
+
+const LinkIcon = () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+    </svg>
+)
+
+const ICON_MAP = {
+    github: GithubIcon,
+    linkedin: LinkedinIcon,
+    leetcode: LeetcodeIcon,
+    hackerrank: HackerrankIcon,
+    email: EmailIcon,
+    website: LinkIcon,
+}
 
 /* ─── Intersection-observer reveal hook ───────────────────── */
 function useReveal() {
@@ -182,7 +169,7 @@ function Navbar({active, onNav, darkMode, onToggleDark}) {
                     >
                         {darkMode ? <SunIcon/> : <MoonIcon/>}
                     </button>
-                    <a className="nav-cta nav-cta--mobile" href="mailto:abhinav.query07@gmail.com">
+                    <a className="nav-cta nav-cta--mobile" href={`mailto:${CONTACT_EMAIL}`}>
                         Hire Me
                     </a>
                     <button
@@ -240,7 +227,7 @@ function Navbar({active, onNav, darkMode, onToggleDark}) {
                     </button>
 
                     {/* Desktop-only Hire Me inside nav */}
-                    <a className="nav-cta nav-cta--desktop" href="mailto:abhinav.query07@gmail.com" onClick={() => setMenuOpen(false)}>
+                    <a className="nav-cta nav-cta--desktop" href={`mailto:${CONTACT_EMAIL}`} onClick={() => setMenuOpen(false)}>
                         Hire Me
                     </a>
                 </nav>
@@ -257,33 +244,24 @@ function Navbar({active, onNav, darkMode, onToggleDark}) {
 }
 
 /* ─── Hero ────────────────────────────────────────────────── */
-const SOCIAL_LINKS = [
-    {id: 'github', href: 'https://github.com/abhinavsharma07-eng', label: 'GitHub', Icon: GithubIcon, color: '#24292e'},
-    {id: 'linkedin', href: 'https://www.linkedin.com/in/abhinavsharma07-eng/', label: 'LinkedIn', Icon: LinkedinIcon, color: '#0a66c2'},
-    {id: 'leetcode', href: `https://leetcode.com/u/${LEETCODE_USERNAME}`, label: 'LeetCode', Icon: LeetcodeIcon, color: '#ffa116'},
-    {
-        id: 'hackerrank',
-        href: `https://www.hackerrank.com/profile/${HACKERRANK_USERNAME}`,
-        label: 'HackerRank',
-        Icon: HackerrankIcon,
-        color: '#00ea64'
-    },
-    {id: 'email', href: 'mailto:abhinav.query07@gmail.com', label: 'Email', Icon: EmailIcon, color: '#ea4335'},
-]
+const SOCIAL_LINKS = portfolioData.socialLinks.map(item => ({
+    ...item,
+    href: sanitizeUrl(item.href),
+    Icon: ICON_MAP[item.id] || LinkIcon,
+}))
 
 function Hero() {
-    const ref = useReveal()
     return (
-        <section id="about" className="hero-section reveal-target" ref={ref}>
+        <section id="about" className="hero-section">
             <div className="hero-text">
                 <h1 className="hero-name">
                     Hi, I'm <span className="name-accent">Abhinav Sharma</span>
                 </h1>
-                <h2 className="hero-role">Computer Science Engineer</h2>
+                <h2 className="hero-role">Computer Science Engineer &amp; Software Developer</h2>
                 <p className="hero-bio">
-                    B.Tech CSE student at <strong>KCC ITM (2025–2029)</strong> — passionate about building clean,
+                    B.Tech CSE student at <strong>KCC Institute of Technology and Management (KCC ITM, 2025–2029)</strong> — passionate about building clean,
                     efficient software. I explore <strong>C</strong>, <strong>Python</strong>, <strong>Java</strong>,
-                    Data Structures, and Web Development, with a love for open-source and competitive coding.
+                    <strong> React</strong>, Data Structures &amp; Algorithms (DSA), and Web Development, with a love for open-source and competitive coding.
                 </p>
 
                 <div className="hero-actions">
@@ -301,19 +279,19 @@ function Hero() {
                         </svg>
                         Download Resume
                     </a>
-                    <a href="mailto:abhinav.query07@gmail.com" className="btn btn-outline">Get in Touch</a>
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="btn btn-outline">Get in Touch</a>
                 </div>
 
                 <div className="hero-socials">
-                    {SOCIAL_LINKS.map(({id, href, label, Icon, color}) => (
+                    {SOCIAL_LINKS.map(({id, href, label, Icon, color}, idx) => (
                         <a
-                            key={label}
+                            key={`${label}-${idx}`}
                             href={href}
                             target={href.startsWith('mailto') ? undefined : '_blank'}
                             rel="noreferrer"
                             aria-label={label}
                             className={`social-pill social-pill--${id}`}
-                            style={{'--pill-color': color}}
+                            style={color ? {'--pill-color': color} : undefined}
                         >
                             <Icon/>
                             <span>{label}</span>
@@ -322,14 +300,17 @@ function Hero() {
                 </div>
             </div>
 
-            <div className="hero-visual" aria-hidden="true">
-                <div className="avatar-glow"/>
+            <div className="hero-visual">
+                <div className="avatar-glow" aria-hidden="true"/>
                 <div className="avatar-ring">
                     <div className="avatar-inner">
                         <img
-                            src="https://avatars.githubusercontent.com/abhinavsharma07-eng"
-                            alt="Abhinav Sharma"
+                            src={`https://avatars.githubusercontent.com/${GITHUB_USERNAME}`}
+                            alt="Abhinav Sharma — B.Tech CSE Student and Software Developer"
                             className="avatar-img"
+                            width="200"
+                            height="200"
+                            fetchPriority="high"
                             onError={e => {
                                 e.currentTarget.style.display = 'none'
                                 e.currentTarget.nextElementSibling.style.display = 'flex'
@@ -338,11 +319,11 @@ function Hero() {
                         <span className="avatar-initials" style={{display: 'none'}}>AS</span>
                     </div>
                 </div>
-                <div className="floating-badge fb-1">C</div>
-                <div className="floating-badge fb-2">Python</div>
-                <div className="floating-badge fb-3">Java</div>
-                <div className="floating-badge fb-4">React</div>
-                <div className="floating-badge fb-5">DSA</div>
+                <div className="floating-badge fb-1" aria-hidden="true">C</div>
+                <div className="floating-badge fb-2" aria-hidden="true">Python</div>
+                <div className="floating-badge fb-3" aria-hidden="true">Java</div>
+                <div className="floating-badge fb-4" aria-hidden="true">React</div>
+                <div className="floating-badge fb-5" aria-hidden="true">DSA</div>
             </div>
         </section>
     )
@@ -355,11 +336,13 @@ function Skills() {
         <section id="skills" className="section section-alt reveal-target" ref={ref}>
             <SectionHeader label="What I know" title="Technical Skills"/>
             <div className="skills-grid">
-                {Object.entries(SKILLS).map(([category, items]) => (
-                    <div className="skill-card" key={category}>
+                {SKILLS.map(({category, items}, idx) => (
+                    <div className="skill-card" key={`${category}-${idx}`}>
                         <h3 className="skill-category">{category}</h3>
                         <div className="skill-tags">
-                            {items.map(item => <span className="skill-tag" key={item}>{item}</span>)}
+                            {(items || []).map((item, itemIdx) => (
+                                <span className="skill-tag" key={`${item}-${itemIdx}`}>{item}</span>
+                            ))}
                         </div>
                     </div>
                 ))}
@@ -574,7 +557,7 @@ function GitHubCard() {
                     <GithubIcon/>
                     <span>GitHub Contributions</span>
                 </div>
-                <a href="https://github.com/abhinavsharma07-eng" target="_blank" rel="noreferrer"
+                <a href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer"
                    className="coding-ext-link" aria-label="Open GitHub profile">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="15" height="15">
                         <path d="M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M14 4h6m0 0v6m0-6L10 14"/>
@@ -584,9 +567,11 @@ function GitHubCard() {
             <div className="gh-chart-container">
                 <div className="gh-chart-wrap">
                     <img
-                        src="https://ghchart.rshah.org/abhinavsharma07-eng"
-                        alt="GitHub Contributions Chart"
+                        src={`https://ghchart.rshah.org/${GITHUB_USERNAME}`}
+                        alt="Abhinav Sharma GitHub Contributions Chart"
                         className="gh-chart-img"
+                        width="663"
+                        height="104"
                         loading="lazy"
                     />
                 </div>
@@ -617,14 +602,14 @@ function Projects() {
         <section id="projects" className="section section-alt reveal-target" ref={ref}>
             <SectionHeader label="What I've built" title="Featured Projects"/>
             <div className="projects-grid">
-                {PROJECTS.map(p => (
-                    <div className="project-card" key={p.title}>
+                {PROJECTS.map((p, idx) => (
+                    <div className="project-card" key={`${p.title}-${idx}`}>
                         <div className="project-top">
                             <svg className="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  strokeWidth="1.5" width="34" height="34">
                                 <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
                             </svg>
-                            <a href={p.link} target="_blank" rel="noreferrer" className="project-link"
+                            <a href={sanitizeUrl(p.link)} target="_blank" rel="noreferrer" className="project-link"
                                aria-label={`View ${p.title}`}>
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="19"
                                      height="19">
@@ -636,13 +621,13 @@ function Projects() {
                         <h3 className="project-title">{p.title}</h3>
                         <p className="project-desc">{p.description}</p>
                         <div className="project-tags">
-                            {p.tags.map(t => <span key={t} className="project-tag">{t}</span>)}
+                            {(p.tags || []).map((t, tIdx) => <span key={`${t}-${tIdx}`} className="project-tag">{t}</span>)}
                         </div>
                     </div>
                 ))}
             </div>
             <div className="projects-footer">
-                <a href="https://github.com/abhinavsharma07-eng" target="_blank" rel="noreferrer"
+                <a href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer"
                    className="btn btn-outline">
                     <GithubIcon/> View All on GitHub
                 </a>
@@ -664,12 +649,12 @@ function Education() {
                         <div className="edu-header">
                             <div>
                                 <h3 className="edu-degree">B.Tech in Computer Science</h3>
-                                <p className="edu-institution">KCC ITM</p>
+                                <p className="edu-institution">KCC Institute of Technology and Management (KCC ITM)</p>
                             </div>
                             <span className="edu-badge">2025 – 2029</span>
                         </div>
                         <ul className="edu-highlights">
-                            <li>Pursuing Computing Science and Engineering. Graduate in 2029.</li>
+                            <li>Pursuing Computer Science and Engineering. Expected graduation in 2029.</li>
                             <li>Core focus on C, Python, Java, and Data Structures &amp; Algorithms</li>
                         </ul>
                     </div>
@@ -681,7 +666,7 @@ function Education() {
                         <div className="edu-header">
                             <div>
                                 <h3 className="edu-degree">High School (Science)</h3>
-                                <p className="edu-institution">Sarvodaya Bal Vidayalay</p>
+                                <p className="edu-institution">Sarvodaya Bal Vidyalaya</p>
                             </div>
                             <span className="edu-badge">2023 – 2025</span>
                         </div>
@@ -706,17 +691,17 @@ function Contact() {
         e.preventDefault()
         const sub = encodeURIComponent(`Portfolio Contact from ${form.name}`)
         const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`)
-        window.location.href = `mailto:abhinav.query07@gmail.com?subject=${sub}&body=${body}`
+        window.location.href = `mailto:${CONTACT_EMAIL}?subject=${sub}&body=${body}`
         setSent(true);
         setTimeout(() => setSent(false), 4000)
     }
 
     const CONTACT_ITEMS = [
-        {href: 'mailto:abhinav.query07@gmail.com', label: 'Email', value: 'abhinav.query07@gmail.com', Icon: EmailIcon},
+        {href: `mailto:${CONTACT_EMAIL}`, label: 'Email', value: CONTACT_EMAIL, Icon: EmailIcon},
         {
-            href: 'https://www.linkedin.com/in/abhinavsharma07-eng/',
+            href: sanitizeUrl(PROFILE.linkedinUrl),
             label: 'LinkedIn',
-            value: 'abhinavsharma07-eng',
+            value: PROFILE.linkedinHandle,
             Icon: LinkedinIcon
         },
     ]
@@ -779,15 +764,15 @@ function Footer() {
     return (
         <footer className="footer">
             <div className="footer-socials">
-                {SOCIAL_LINKS.map(({href, label, Icon}) => (
-                    <a key={label} href={href} target={href.startsWith('mailto') ? undefined : '_blank'}
+                {SOCIAL_LINKS.map(({href, label, Icon}, idx) => (
+                    <a key={`${label}-${idx}`} href={href} target={href.startsWith('mailto') ? undefined : '_blank'}
                        rel="noreferrer" aria-label={label}>
                         <Icon/>
                     </a>
                 ))}
             </div>
             <p>Designed &amp; built by <strong>Abhinav Sharma</strong> · <a
-                href="mailto:abhinav.query07@gmail.com">abhinav.query07@gmail.com</a></p>
+                href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></p>
             <p className="footer-copy">© {new Date().getFullYear()} · All rights reserved</p>
         </footer>
     )
@@ -807,6 +792,9 @@ function SectionHeader({label, title, sub}) {
 /* ─── App ─────────────────────────────────────────────────── */
 export default function App() {
     const [activeSection, setActiveSection] = useState('about')
+    const [isAdminRoute, setIsAdminRoute] = useState(
+        () => typeof window !== 'undefined' && window.location.hash.toLowerCase() === '#admin'
+    )
     const [darkMode, setDarkMode] = useState(() => {
         if (typeof window === 'undefined') return false
         try {
@@ -817,6 +805,16 @@ export default function App() {
             return false
         }
     })
+
+    useEffect(() => {
+        const onHashChange = () => {
+            const admin = window.location.hash.toLowerCase() === '#admin'
+            setIsAdminRoute(admin)
+            if (admin) window.scrollTo(0, 0)
+        }
+        window.addEventListener('hashchange', onHashChange)
+        return () => window.removeEventListener('hashchange', onHashChange)
+    }, [])
 
     useEffect(() => {
         const theme = darkMode ? 'dark' : 'light'
@@ -846,6 +844,7 @@ export default function App() {
     }, [])
 
     useEffect(() => {
+        if (isAdminRoute) return
         const obs = new IntersectionObserver(
             entries => entries.forEach(e => {
                 if (e.isIntersecting) setActiveSection(e.target.id)
@@ -854,7 +853,20 @@ export default function App() {
         )
         document.querySelectorAll('section[id]').forEach(el => obs.observe(el))
         return () => obs.disconnect()
-    }, [])
+    }, [isAdminRoute])
+
+    if (isAdminRoute) {
+        return (
+            <AdminPage
+                darkMode={darkMode}
+                onToggleDark={() => setDarkMode(d => !d)}
+                onExit={() => {
+                    window.location.hash = '#about'
+                    setIsAdminRoute(false)
+                }}
+            />
+        )
+    }
 
     return (
         <>
