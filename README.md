@@ -18,17 +18,18 @@ A clean, responsive single-page application engineered with **React 19**, **Vite
   - Zero-FOUC (Flash of Unstyled Content) pre-render script with automatic system (`prefers-color-scheme`) preference detection.
   - Native browser address bar theme synchronization via `<meta name="theme-color">`.
 - 📱 **Fully Responsive & Touch-Friendly**
-  - Responsive design across mobile, tablet, and widescreen desktop displays (fluid break at 960px).
-  - Mobile slide-out drawer navigation with frosted glass backdrop blur and accessible 44px touch targets.
-  - Interactive hovering animations and indicator bars consistent across desktop and mobile menus.
-  - Mobile-optimized floating technology badges ("C", "Python", "Java", "React", "DSA") floating naturally around the hero section.
+  - Preserves the desktop layout while keeping mobile and tablet (`≤ 960px`) compact, readable, and free of horizontal page overflow.
+  - Compact fixed **mobile/tablet bottom navigation bar** (`About`, `Skills`, `Coding`, `Projects`, `Education`, `Contact`) with active-section highlighting and safe-area inset support — no hamburger drawer needed.
+  - Compact **2-column Skills grid** on mobile (balanced 3rd-card full span), full-width vertical **Coding Profiles** cards, and a **horizontal swipeable Projects carousel** with scroll-snap and next-card peek.
+  - Respects `prefers-reduced-motion` globally and prevents iOS Safari input auto-zoom (`font-size: 16px`).
+  - Mobile-optimized floating technology badges ("C", "Python", "Java", "React", "DSA") positioned cleanly around the hero avatar.
 - 📊 **Live Competitive Programming & Activity Stats**
   - **LeetCode:** Real-time stats fetched via custom React hook tracking Easy, Medium, Hard, and total solved problem counts.
   - **GitHub Contributions:** Live interactive contribution graph embedding dynamically styled for both light and dark themes.
   - **HackerRank:** Direct integration highlighting verified problem-solving and algorithmic badges.
 - 💼 **Project Showcase & Experience Timeline**
-  - Featured engineering projects on the home page plus a dedicated **Projects Explorer** page (`/#projects-page`) with search, technology tag filters, and optional live demo links.
-  - Clean educational timeline detailing Bachelor of Technology in Computer Science & Engineering (B.Tech CSE), editable via the admin panel.
+  - Shows up to **6 featured projects** on the landing page (swipeable carousel on mobile, grid on desktop), plus a dedicated **Projects Explorer** page (`/#projects-page`) with search, technology tag filters, and optional live demo links.
+  - Compact vertical educational timeline detailing Bachelor of Technology in Computer Science & Engineering (B.Tech CSE), editable via the admin panel.
 - 🖱️ **Context-Aware Custom Cursor**
   - Smooth GPU-accelerated cursor that morphs shape by portfolio section and hovered element (links, cards, images, inputs) using existing theme tokens.
   - Active on desktop fine-pointer devices only and automatically respects `prefers-reduced-motion`.
@@ -40,7 +41,7 @@ A clean, responsive single-page application engineered with **React 19**, **Vite
   - Manage **Projects** (including optional Live Demo URL), **Technical Skills**, **Education**, **Contributions** (kept unlisted from the main portfolio for now, previewable at `/#contributions`), **Core Profile Links**, and **Social Links**, then publish directly to `src/data/portfolioData.json` via the GitHub API.
   - Automatically inherits the active light/dark theme tokens and sets `noindex, nofollow` while open.
 - 🔍 **SEO Ready**
-  - Includes `robots.txt`, `sitemap.xml`, canonical URL, Open Graph / Twitter Card metadata, JSON-LD (`Person`, `WebSite`, `ProfilePage`), and a `<noscript>` fallback.
+  - Title & description optimized for **Java Developer & CSE Student** searches, plus `robots.txt`, `sitemap.xml`, canonical URL, Open Graph / Twitter Card metadata, Google Search Console verification (HTML file + meta tag), JSON-LD (`Person`, `WebSite`, `ProfilePage`), and a `<noscript>` fallback.
 
 ---
 
@@ -64,6 +65,7 @@ abhinavsharma07-eng.github.io/
 │   └── workflows/
 │       └── deploy.yml          # GitHub Actions automated build & Pages deployment
 ├── public/
+│   ├── googlea0a15f964acf1cf9.html # Google Search Console verification file
 │   ├── robots.txt              # Search engine crawl rules & sitemap link
 │   ├── sitemap.xml             # XML sitemap for Google Search Console
 │   └── ...                     # Favicons, web manifest & resume placeholder

@@ -113,7 +113,6 @@ function useReveal() {
 
 /* ─── Navbar ──────────────────────────────────────────────── */
 function Navbar({active, onNav, darkMode, onToggleDark}) {
-    const [menuOpen, setMenuOpen] = useState(false)
     const [scrolled, setScrolled] = useState(false)
 
     useEffect(() => {
@@ -122,129 +121,65 @@ function Navbar({active, onNav, darkMode, onToggleDark}) {
         return () => window.removeEventListener('scroll', onScroll)
     }, [])
 
-    // Close mobile menu on Escape key
-    useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (e.key === 'Escape') setMenuOpen(false)
-        }
-        window.addEventListener('keydown', handleKeyDown)
-        return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [])
-
-    // Lock body scroll when mobile menu is open
-    useEffect(() => {
-        if (menuOpen) {
-            document.body.style.overflow = 'hidden'
-        } else {
-            document.body.style.overflow = ''
-        }
-        return () => {
-            document.body.style.overflow = ''
-        }
-    }, [menuOpen])
-
     return (
-        <>
-            <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
-                {/* Brand with interactive professional hover effect */}
-                <a className="navbar-brand" href="#about" onClick={() => {
-                    onNav('about');
-                    setMenuOpen(false)
-                }}>
-                    <div className="brand-badge-wrap">
-                        <span className="brand-badge">AS</span>
-                        <span className="brand-badge-glow"/>
-                    </div>
-                    <div className="brand-details">
-                        <span className="brand-text">
-                            <span className="brand-first">Abhinav</span>
-                            <span className="brand-last">Sharma</span>
-                        </span>
-                        <span className="brand-tagline">Software &bull; CSE</span>
-                    </div>
-                </a>
-
-                {/* Right side: mobile theme toggle + mobile Hire Me + hamburger */}
-                <div className="navbar-right">
-                    <button
-                        className="theme-toggle-btn theme-toggle-btn--mobile"
-                        onClick={onToggleDark}
-                        aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                        title={darkMode ? 'Light mode' : 'Dark mode'}
-                    >
-                        {darkMode ? <SunIcon/> : <MoonIcon/>}
-                    </button>
-                    <a className="nav-cta nav-cta--mobile" href={`mailto:${CONTACT_EMAIL}`}>
-                        Hire Me
-                    </a>
-                    <button
-                        className={`hamburger ${menuOpen ? 'open' : ''}`}
-                        aria-label="Toggle menu"
-                        aria-expanded={menuOpen}
-                        onClick={() => setMenuOpen(o => !o)}
-                    >
-                        <span/><span/><span/>
-                    </button>
+        <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+            {/* Brand with interactive professional hover effect */}
+            <a className="navbar-brand" href="#about" onClick={() => onNav('about')}>
+                <div className="brand-badge-wrap">
+                    <span className="brand-badge">AS</span>
+                    <span className="brand-badge-glow"/>
                 </div>
+                <div className="brand-details">
+                    <span className="brand-text">
+                        <span className="brand-first">Abhinav</span>
+                        <span className="brand-last">Sharma</span>
+                    </span>
+                    <span className="brand-tagline">Software &bull; CSE</span>
+                </div>
+            </a>
 
-                <nav className={`nav-links ${menuOpen ? 'open' : ''}`}>
-                    {NAV_LINKS.map(s => (
-                        <a
-                            key={s}
-                            href={`#${s.toLowerCase()}`}
-                            className={active === s.toLowerCase() ? 'active' : ''}
-                            onClick={() => {
-                                onNav(s.toLowerCase());
-                                setMenuOpen(false)
-                            }}
-                        >
-                            {s}
-                        </a>
-                    ))}
+            {/* Right side: mobile/tablet theme toggle */}
+            <div className="navbar-right">
+                <button
+                    className="theme-toggle-btn theme-toggle-btn--mobile"
+                    onClick={onToggleDark}
+                    aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+                    title={darkMode ? 'Light mode' : 'Dark mode'}
+                >
+                    {darkMode ? <SunIcon/> : <MoonIcon/>}
+                </button>
+                <a className="nav-cta nav-cta--mobile" href={`mailto:${CONTACT_EMAIL}`}>
+                    Hire Me
+                </a>
+            </div>
 
-                    {/* Mobile drawer appearance toggle row */}
-                    <div className="mobile-nav-theme-row">
-                        <span className="mobile-nav-theme-label">Appearance</span>
-                        <button
-                            className="mobile-theme-toggle-btn"
-                            onClick={onToggleDark}
-                            aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                        >
-                            {darkMode ? (
-                                <>
-                                    <SunIcon/> <span>Light Mode</span>
-                                </>
-                            ) : (
-                                <>
-                                    <MoonIcon/> <span>Dark Mode</span>
-                                </>
-                            )}
-                        </button>
-                    </div>
-
-                    <button
-                        className="theme-toggle-btn theme-toggle-btn--desktop"
-                        onClick={onToggleDark}
-                        aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                        title={darkMode ? 'Light mode' : 'Dark mode'}
+            <nav className="nav-links">
+                {NAV_LINKS.map(s => (
+                    <a
+                        key={s}
+                        href={`#${s.toLowerCase()}`}
+                        className={active === s.toLowerCase() ? 'active' : ''}
+                        onClick={() => onNav(s.toLowerCase())}
                     >
-                        {darkMode ? <SunIcon/> : <MoonIcon/>}
-                    </button>
-
-                    {/* Desktop-only Hire Me inside nav */}
-                    <a className="nav-cta nav-cta--desktop" href={`mailto:${CONTACT_EMAIL}`} onClick={() => setMenuOpen(false)}>
-                        Hire Me
+                        {s}
                     </a>
-                </nav>
-            </header>
+                ))}
 
-            {/* Backdrop overlay for mobile menu drawer */}
-            <div
-                className={`nav-backdrop ${menuOpen ? 'open' : ''}`}
-                onClick={() => setMenuOpen(false)}
-                aria-hidden="true"
-            />
-        </>
+                <button
+                    className="theme-toggle-btn theme-toggle-btn--desktop"
+                    onClick={onToggleDark}
+                    aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
+                    title={darkMode ? 'Light mode' : 'Dark mode'}
+                >
+                    {darkMode ? <SunIcon/> : <MoonIcon/>}
+                </button>
+
+                {/* Desktop-only Hire Me inside nav */}
+                <a className="nav-cta nav-cta--desktop" href={`mailto:${CONTACT_EMAIL}`}>
+                    Hire Me
+                </a>
+            </nav>
+        </header>
     )
 }
 
@@ -636,7 +571,8 @@ function Projects() {
                     </div>
                 ))}
             </div>
-            <div className="projects-footer" style={{display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap'}}>
+            <p className="projects-swipe-hint" aria-hidden="true">Swipe horizontally to browse projects →</p>
+            <div className="projects-footer">
                 <a href="#projects-page" className="btn btn-primary">
                     {hasMore ? `Explore All ${PROJECTS.length} Projects →` : 'Explore All Projects →'}
                 </a>
@@ -758,6 +694,87 @@ function Contact() {
                 </form>
             </div>
         </section>
+    )
+}
+
+/* ─── Mobile Bottom Navigation (≤ 960px only) ─────────────── */
+const BOTTOM_NAV_ITEMS = [
+    {
+        id: 'about',
+        label: 'About',
+        icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" width="18" height="18" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/>
+            </svg>
+        ),
+    },
+    {
+        id: 'skills',
+        label: 'Skills',
+        icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" width="18" height="18" aria-hidden="true">
+                <path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>
+            </svg>
+        ),
+    },
+    {
+        id: 'coding',
+        label: 'Coding',
+        icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" width="18" height="18" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M7 9l3 3-3 3M13 15h4"/>
+            </svg>
+        ),
+    },
+    {
+        id: 'projects',
+        label: 'Projects',
+        icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" width="18" height="18" aria-hidden="true">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+            </svg>
+        ),
+    },
+    {
+        id: 'education',
+        label: 'Education',
+        icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" width="18" height="18" aria-hidden="true">
+                <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+                <path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>
+            </svg>
+        ),
+    },
+    {
+        id: 'contact',
+        label: 'Contact',
+        icon: (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" width="18" height="18" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="M22 7l-10 7L2 7"/>
+            </svg>
+        ),
+    },
+]
+
+function MobileBottomNav({active, onNav}) {
+    return (
+        <nav className="mobile-bottom-nav" aria-label="Quick section navigation">
+            {BOTTOM_NAV_ITEMS.map(({id, label, icon}) => (
+                <a
+                    key={id}
+                    href={`#${id}`}
+                    className={`mobile-bottom-nav-link ${active === id ? 'active' : ''}`}
+                    onClick={() => onNav(id)}
+                    aria-current={active === id ? 'true' : undefined}
+                >
+                    {icon}
+                    <span>{label}</span>
+                </a>
+            ))}
+        </nav>
     )
 }
 
@@ -921,6 +938,7 @@ export default function App() {
                 <Contact/>
             </main>
             <Footer/>
+            <MobileBottomNav active={activeSection} onNav={setActiveSection}/>
         </>
     )
 }
